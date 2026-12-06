@@ -156,25 +156,22 @@ const benchmark = Effect.gen(function* benchmark() {
     return { artifact, serializationMs, snapshotMs };
   });
 
-  const measuredWithFilesystem = Effect.gen(function* instrument() {
-    return yield* measured.pipe(
-      Effect.provideService(FileSystem.FileSystem, {
-        ...filesystem,
-        writeFileString: (file, data, options) =>
-          Effect.gen(function* timedWrite() {
-            const start = yield* Clock.currentTimeNanos;
-            yield* filesystem.writeFileString(file, data, options);
-            writes.push({
-              bytes: Buffer.byteLength(data),
-              checkpoint: path.basename(file).startsWith("run.json."),
-              duration_ms:
-                Number((yield* Clock.currentTimeNanos) - start) / 1e6,
-            });
-            sampleMemory();
-          }),
-      })
-    );
-  });
+  const measuredWithFilesystem = measured.pipe(
+    Effect.provideService(FileSystem.FileSystem, {
+      ...filesystem,
+      writeFileString: (file, data, options) =>
+        Effect.gen(function* timedWrite() {
+          const start = yield* Clock.currentTimeNanos;
+          yield* filesystem.writeFileString(file, data, options);
+          writes.push({
+            bytes: Buffer.byteLength(data),
+            checkpoint: path.basename(file).startsWith("run.json."),
+            duration_ms: Number((yield* Clock.currentTimeNanos) - start) / 1e6,
+          });
+          sampleMemory();
+        }),
+    })
+  );
 
   const result = yield* measuredWithFilesystem;
 

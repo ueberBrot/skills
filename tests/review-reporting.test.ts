@@ -586,7 +586,9 @@ describe("anonymous assessment", () => {
       "swapped labels",
       (form) => {
         const { labels } = defined(form.trials[0]);
-        [labels.A, labels.B] = [defined(labels.B), defined(labels.A)];
+        const first = defined(labels.A);
+        labels.A = defined(labels.B);
+        labels.B = first;
       },
     ],
     [

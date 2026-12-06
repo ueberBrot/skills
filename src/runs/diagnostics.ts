@@ -1,4 +1,4 @@
-import { Cause, Clock, Effect, Exit, Logger, References } from "effect";
+import { Cause, Clock, Effect, Logger, References } from "effect";
 
 import type { Result, RunArtifact } from "../domain";
 
@@ -81,15 +81,13 @@ export const withRunDiagnostics = Effect.fnUntraced(
     yield* emit({ name: "run.started" });
 
     return yield* run(emit).pipe(
-      Effect.onExit((exit) =>
-        Exit.isFailure(exit)
-          ? emit({
-              name: Cause.hasInterruptsOnly(exit.cause)
-                ? "run.interrupted"
-                : "run.failed",
-              stage: "run",
-            })
-          : Effect.void
+      Effect.onError((cause) =>
+        emit({
+          name: Cause.hasInterruptsOnly(cause)
+            ? "run.interrupted"
+            : "run.failed",
+          stage: "run",
+        })
       )
     );
   },

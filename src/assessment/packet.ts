@@ -117,12 +117,8 @@ const writeReviewPacket = Effect.fn("writeReviewPacket")(
             fs
               .lstat(outputDir)
               .pipe(
-                Effect.onExit((exit) =>
-                  Exit.isFailure(exit)
-                    ? fs
-                        .remove(outputDir, { recursive: true })
-                        .pipe(Effect.ignore)
-                    : Effect.void
+                Effect.onError(() =>
+                  fs.remove(outputDir, { recursive: true }).pipe(Effect.ignore)
                 )
               )
           )

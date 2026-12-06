@@ -1,4 +1,5 @@
 import { DateTime, Effect, FileSystem, Path, Schema } from "effect";
+import { forEach as traverse } from "effect/Effect";
 
 import packageInfo from "../../package.json";
 import { JsonObjectSchema, sampleKey } from "../domain";
@@ -355,7 +356,7 @@ export const gradeRun = Effect.fn("gradeRun")(function* gradeRun(
 
   yield* writeJson(
     manifestPath,
-    yield* Schema.decodeUnknownEffect(Schema.Json)(manifest)
+    yield* Schema.decodeEffect(Schema.Json)(manifest)
   );
 
   const successful: AssessedSample[] = artifact.results.flatMap((result) => {
@@ -368,8 +369,9 @@ export const gradeRun = Effect.fn("gradeRun")(function* gradeRun(
       : [];
   });
 
-  const samples = yield* Effect.all(
-    successful.map((item) => assessSample(grader, keys, item)),
+  const samples = yield* traverse(
+    successful,
+    (item) => assessSample(grader, keys, item),
     { concurrency: options.concurrency }
   );
 
@@ -380,8 +382,9 @@ export const gradeRun = Effect.fn("gradeRun")(function* gradeRun(
     artifact.manifest.repetitions
   );
 
-  const comparisons = yield* Effect.all(
-    pairs.map((pair) => comparePair(grader, pair)),
+  const comparisons = yield* traverse(
+    pairs,
+    (pair) => comparePair(grader, pair),
     { concurrency: options.concurrency }
   );
 
@@ -418,7 +421,7 @@ export const gradeRun = Effect.fn("gradeRun")(function* gradeRun(
   );
   yield* writeJson(
     manifestPath,
-    yield* Schema.decodeUnknownEffect(Schema.Json)(completedManifest)
+    yield* Schema.decodeEffect(Schema.Json)(completedManifest)
   );
   yield* writeJson(path.join(output, "summary.json"), summary);
 

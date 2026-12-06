@@ -54,11 +54,12 @@ export const parseSkill = Effect.fnUntraced(function* parseSkill(
     });
   }
 
-  const yaml = yield* Effect.try({
-    catch: () =>
-      new HarnessError({ message: "Invalid YAML frontmatter in SKILL.md" }),
-    try: () => Yaml.parse(frontmatter),
-  });
+  const yaml = yield* Effect.fromResult(Yaml.parse(frontmatter)).pipe(
+    Effect.mapError(
+      () =>
+        new HarnessError({ message: "Invalid YAML frontmatter in SKILL.md" })
+    )
+  );
 
   const metadata = yield* Schema.decodeUnknownEffect(SkillMetadataSchema)(
     yaml

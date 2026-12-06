@@ -20,6 +20,7 @@ export default defineConfig({
     ...fmt,
     ignorePatterns: [
       ...(fmt.ignorePatterns ?? []),
+      "**/*.md",
       "skills/**",
       ...evaluationData,
     ],
@@ -49,7 +50,9 @@ export default defineConfig({
       ...evaluationData,
     ],
     jsPlugins: jsPlugins.jsPlugins,
-    options: { typeAware: true, typeCheck: false },
+    options: { typeAware: true, typeCheck: true },
+    // Core platform APIs such as FileSystem are still marked unstable.
+    rules: { "effecttsgo/unstable-api-usage": "off" },
     overrides: [
       {
         files: ["tests/**/*.test.ts"],
@@ -69,9 +72,7 @@ export default defineConfig({
       },
       check: {
         command: [
-          "vp run typecheck",
-          "vp run lint",
-          "vp run format:check",
+          "vp check --continue-on-error",
           "vp run fallow",
           "vp run skills validate",
           "vp run test",
@@ -115,9 +116,6 @@ export default defineConfig({
       },
       test: {
         command: "bun --no-env-file --bun node_modules/vitest/vitest.mjs run",
-      },
-      typecheck: {
-        command: "tsrs --noEmit",
       },
       "version-packages": {
         command: "changeset version",

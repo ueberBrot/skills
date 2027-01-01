@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       # voidzero-dev/setup-vp v1.22.0
       - name: Set up Vite+
-        uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11
+        uses: voidzero-dev/setup-vp@f73b5bad028718b08aaee25279c97aecd73644b3
         with:
           version-file: package.json
           cache: false
@@ -40,7 +40,7 @@ jobs:
         run: vp run check
       # changesets/action v2.1.2
       - name: Version or release collection
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51
+        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a
         with:
           commit-message: "chore: version skill collection"
           create-github-releases: true
